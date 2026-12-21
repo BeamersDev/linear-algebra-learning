@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+.claude-session
+PLAN*.md
+PROJECT_CONTEXT.md
+*.local

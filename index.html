@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>线性代数 · 从箭头到空间，从矩阵到谱</title>
+    <script>try{if(localStorage.getItem("study-theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+    <script>
+      // 兼容旧的 hash 路由（#/3-1）→ 路径路由（/linear-algebra/3-1）
+      if (location.hash.startsWith('#/')) {
+        var base = location.pathname.replace(/\/(linear-algebra(-learning)?)(\/.*)?$/, '/$1');
+        if (base.indexOf('/linear-algebra') === -1) base = '/linear-algebra';
+        history.replaceState(null, '', base + '/' + location.hash.slice(2));
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
