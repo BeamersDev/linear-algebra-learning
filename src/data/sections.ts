@@ -8,6 +8,7 @@
 import { fmt, num, clamp, vecStr, Plot, __c, __rgba } from '../lib/plot';
 import { Scene3 } from '../lib/scene3';
 import { buildViz, buildScene, sliderRow, addSlider, addTabs, addToggle, addCaption } from '../lib/widgets';
+import { algebra0Sections } from './algebra0';
 import { algebra3Sections } from './algebra3';
 import { algebra4Sections } from './algebra4';
 import { algebra5Sections } from './algebra5';
@@ -1599,3 +1600,6 @@ addSection({
    Parts 3-5 —— 新写的线性代数核心内容
    ============================================================ */
 [...algebra3Sections, ...algebra4Sections, ...algebra5Sections].forEach(addSection);
+
+/* Part 0 —— 预备知识，插在所有部分之前 */
+sections.unshift.apply(sections, algebra0Sections);

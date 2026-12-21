@@ -412,3 +412,140 @@ algebra3Sections.push({
     draw();
   }
 });
+
+/* 3-7 转置、迹与对称矩阵 */
+algebra3Sections.push({
+  id: '3-7', part: PART, title: '转置、迹与对称矩阵',
+  html: `
+<p>把矩阵沿主对角线翻个面，就是<strong>转置</strong> <span class="m">A<sup>T</sup></span>：<span class="m">(A<sup>T</sup>)<sub>ij</sub> = a<sub>ji</sub></span>。它满足两条好用的法则：</p>
+<div class="eq"><span class="tex" data-tex="(A^T)^T = A,\\qquad (AB)^T = B^T A^T,\\qquad (A^{-1})^T = (A^T)^{-1}"></span> <span class="tag">转置把乘积的顺序倒过来</span></div>
+<p>注意 <span class="m">(AB)<sup>T</sup> = B<sup>T</sup>A<sup>T</sup></span> 而不是 <span class="m">A<sup>T</sup>B<sup>T</sup></span>——顺序必须反。从线性映射看，转置对应于「把对偶空间的映射拉回来」，顺序反转是必然的。</p>
+<p><strong>迹</strong> <span class="m">tr A = Σ<sub>i</sub> a<sub>ii</sub></span>（主对角线元素之和）。它最妙的两条性质是：</p>
+<div class="eq"><span class="tex" data-tex="\\operatorname{tr}(AB) = \\operatorname{tr}(BA),\\qquad \\operatorname{tr}(A) = \\sum_i \\lambda_i"></span> <span class="tag">迹 = 特征值之和，与基的选取无关</span></div>
+<p>由 <span class="m">tr(AB) = tr(BA)</span> 立刻得到 <span class="m">tr(P<sup>−1</sup>AP) = tr(AP P<sup>−1</sup>) = tr A</span>：<strong>迹在相似变换下不变</strong>，因此它一定是特征值之和。</p>
+<p>若 <span class="m">A<sup>T</sup> = A</span>，称 <span class="m">A</span> 为<strong>对称矩阵</strong>；若 <span class="m">A<sup>T</sup> = −A</span>，称<strong>反对称矩阵</strong>（主对角元必为 0）。任何一个方阵都能唯一地拆成对称与反对称两半：</p>
+<div class="eq"><span class="tex" data-tex="A = \\underbrace{\\tfrac{A + A^T}{2}}_{S,\\; S^T = S} + \\underbrace{\\tfrac{A - A^T}{2}}_{K,\\; K^T = -K}"></span> <span class="tag">对称部分 + 旋转部分</span></div>
+<p>几何上，<span class="m">S</span> 只在互相垂直的方向上伸缩，<span class="m">K</span> 只做「旋转 + 缩放」——二维反对称矩阵恰好是 <span class="m">s·[[0, −1], [1, 0]]</span>，也就是缩放 <span class="m">s</span> 的 90° 旋转。拖动滑块改 <span class="m">A = [[a, b], [c, d]]</span>，看单位正方形被 <span class="m">A</span> 变成的平行四边形，以及它分解出的绿（对称）与红（反对称）两副「箭头骨架」。</p>
+<div class="viz" data-viz="sym"></div>
+<div class="viz-cap">黑箭头是 <span class="m">A</span> 的两列；绿箭头是 <span class="m">S</span> 的两列，红箭头是 <span class="m">K</span> 的两列。把 <span class="m">b</span> 调成与 <span class="m">c</span> 相等，红箭头就归零，<span class="m">A</span> 变成对称矩阵。</div>
+<div class="example">
+  <span class="label">例 1</span>
+  设 <span class="m">A = [[3, 1], [2, 3]]</span>，求 <span class="m">tr A</span>、<span class="m">det A</span> 与它的对称/反对称分解。
+  <br><button class="reveal" type="button" data-target="a37" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a37">
+    <p><span class="m">tr A = 3 + 3 = 6</span>，<span class="m">det A = 9 − 2 = 7</span>。</p>
+    <p><span class="m">S = (A + A<sup>T</sup>)/2 = [[3, 1.5], [1.5, 3]]</span>，<span class="m">K = (A − A<sup>T</sup>)/2 = [[0, −0.5], [0.5, 0]]</span>（顺时针 0.5 的旋转）。</p>
+    <p>验证：<span class="m">S + K = A</span>，<span class="m">tr S = 6 = tr A</span>，<span class="m">tr K = 0</span>。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="主对角元之和 tr A = 3 + 5 = 8，它是相似变换下的不变量，所以特征值之和必为 8，无论怎么换基。">
+  <p class="q"><span class="mark">小测</span>矩阵 <span class="m">A</span> 与 <span class="m">B = P<sup>−1</sup>AP</span> 相似，若 <span class="m">tr A = 8</span>，则 <span class="m">tr B</span> 等于？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">无法确定</button>
+    <button type="button" data-ok="1">8</button>
+    <button type="button" data-ok="0">64</button>
+    <button type="button" data-ok="0">0</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="sym"]'), { xmin: -3, xmax: 3, ymin: -2.6, ymax: 2.6, equal: true });
+    var p = v.plot;
+    var st = { a: 1.2, b: 0.9, c: -0.4, d: 1.1 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: 'a', min: -2, max: 2, step: 0.1, value: st.a, onInput: function(x){ st.a = x; draw(); } });
+    addSlider(row, { label: 'b', min: -2, max: 2, step: 0.1, value: st.b, onInput: function(x){ st.b = x; draw(); } });
+    addSlider(row, { label: 'c', min: -2, max: 2, step: 0.1, value: st.c, onInput: function(x){ st.c = x; draw(); } });
+    addSlider(row, { label: 'd', min: -2, max: 2, step: 0.1, value: st.d, onInput: function(x){ st.d = x; draw(); } });
+    function draw(){
+      p.setDraw(function(){
+        var A = [[st.a, st.b], [st.c, st.d]];
+        var S = [[st.a, (st.b + st.c) / 2], [(st.b + st.c) / 2, st.d]];
+        var K = [[0, (st.b - st.c) / 2], [(st.c - st.b) / 2, 0]];
+        p.poly([[0, 0], [st.a, st.c], [st.a + st.b, st.c + st.d], [st.b, st.d]], { fill: __rgba('--curve', 0.1), stroke: __c('--curve', '#2f6b4f'), width: 1.6 });
+        p.arrow(0, 0, S[0][0], S[1][0], { color: __c('--curve', '#2f6b4f'), width: 2 });
+        p.arrow(0, 0, S[0][1], S[1][1], { color: __c('--curve', '#2f6b4f'), width: 2 });
+        p.arrow(0, 0, K[0][0], K[1][0], { color: __c('--curve-2', '#a04b2c'), width: 2, dash: [4, 3] });
+        p.arrow(0, 0, K[0][1], K[1][1], { color: __c('--curve-2', '#a04b2c'), width: 2, dash: [4, 3] });
+        p.arrow(0, 0, st.a, st.c, { color: __c('--ink', '#17251f'), width: 2.6 });
+        p.arrow(0, 0, st.b, st.d, { color: __c('--ink', '#17251f'), width: 2.6 });
+        var tr = st.a + st.d, det = st.a * st.d - st.b * st.c;
+        var symm = Math.abs(st.b - st.c) < 1e-9;
+        v.read.textContent = 'tr A = ' + num(tr) + '   det A = ' + num(det) + (symm ? '   对称矩阵（K = 0）' : '   S 列=绿，K 列=红');
+      });
+    }
+    draw();
+  }
+});
+
+/* 3-8 初等矩阵与 LU 分解 */
+algebra3Sections.push({
+  id: '3-8', part: PART, title: '初等矩阵与 LU 分解',
+  html: `
+<p>高斯消元里「把第 2 行减去第 1 行的 <span class="m">l</span> 倍」这一步，本身可以写成一个矩阵：左乘一个<strong>初等矩阵</strong> <span class="m">E</span>，就等于做一次初等行变换。三种初等矩阵分别是：倍乘（某行乘 <span class="m">k ≠ 0</span>）、对换（两行互换）、倍加（某行加上另一行的 <span class="m">k</span> 倍）。</p>
+<div class="eq"><span class="tex" data-tex="E = \\begin{bmatrix} 1 & 0 \\\\ -l & 1 \\end{bmatrix}:\\quad E\\begin{bmatrix} 2 & 1 \\\\ 4 & 3 \\end{bmatrix} = \\begin{bmatrix} 2 & 1 \\\\ 4 - 2l & 3 - l \\end{bmatrix}"></span> <span class="tag">左乘 = 行变换；初等矩阵都可逆</span></div>
+<p>关键理由是：行变换可以「倒着做」回去（把减掉的加回来、把换的行换回去、把乘的除回去），所以每个 <span class="m">E</span> 都可逆，且逆矩阵还是同类型的初等矩阵。于是<strong>「<span class="m">A</span> 可逆 ⇔ <span class="m">A</span> 是若干初等矩阵的乘积」</strong>；这也是用增广矩阵 <span class="m">[A | I]</span> 求 <span class="m">A<sup>−1</sup></span> 的根据：把 <span class="m">A</span> 消成 <span class="m">I</span> 的那些行变换，作用在 <span class="m">I</span> 上就得到 <span class="m">A<sup>−1</sup></span>。</p>
+<p>把这些行变换记下来，就得到线性代数最常用的矩阵分解——<strong>LU 分解</strong>。若消元过程中不用换行，消元矩阵乘起来得到下三角 <span class="m">L</span>（对角元全为 1，元素就是各步的乘数 <span class="m">l</span>），消元结果是上三角 <span class="m">U</span>：</p>
+<div class="eq"><span class="tex" data-tex="A = LU,\\qquad L:\\ \\text{单位下三角},\\quad U:\\ \\text{上三角};\\qquad PA = LU\\ \\text{（需要换行时）}"></span> <span class="tag">消元一次，反复求解</span></div>
+<p>为什么要拆？因为三角方程组一个回代就解完。同一个 <span class="m">A</span> 要解许多个右端项时，只需分解一次，之后每个 <span class="m">b</span> 的代价从 <span class="m">O(n³)</span> 降到 <span class="m">O(n²)</span>。此外 <span class="m">det A = det L · det U = 1 · u<sub>11</sub>u<sub>22</sub>⋯u<sub>nn</sub></span>：<strong>行列式就是主元之积</strong>（若换过行再乘 <span class="m">−1</span>）。</p>
+<p>下图让 <span class="m">E</span> 的乘数 <span class="m">l</span> 连续变化，看 <span class="m">EA</span> 如何从 <span class="m">A</span> 变成上三角 <span class="m">U</span>，而 <span class="m">det</span> 始终不变。</p>
+<div class="viz" data-viz="lu"></div>
+<div class="viz-cap">固定 <span class="m">A = [[2, 1], [4, 3]]</span>；拖 <span class="m">l</span> 把第二条箭头的 <span class="m">y</span> 分量降到 0（<span class="m">l = 2</span> 时），左边就是 <span class="m">U</span>，而 <span class="m">L = [[1, 0], [2, 1]]</span>。</div>
+<div class="example">
+  <span class="label">例 1</span>
+  对 <span class="m">A = [[2, 1], [4, 3]]</span> 做 LU 分解。
+  <br><button class="reveal" type="button" data-target="a38" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a38">
+    <p>消元：<span class="m">r₂ ← r₂ − 2r₁</span>，乘数 <span class="m">l = 2</span>，得 <span class="m">U = [[2, 1], [0, 1]]</span>。</p>
+    <p>把乘数照抄到单位下三角的对应位置：<span class="m">L = [[1, 0], [2, 1]]</span>。验证 <span class="m">LU = [[2, 1], [4, 3]] = A</span>。</p>
+    <p><span class="m">det A = 2·3 − 1·4 = 2</span>，正好等于 <span class="m">u₁₁u₂₂ = 2·1 = 2</span>。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="初等行变换不改变行列式（倍加型 det E = 1），所以 det(EA) = det A；当 l = 2 消出上三角后 U 的对角元乘积仍是 2。">
+  <p class="q"><span class="mark">小测</span>对 <span class="m">A</span> 左乘倍加型初等矩阵 <span class="m">E</span>（<span class="m">r₂ ← r₂ − l r₁</span>）后，<span class="m">det(EA)</span> 与 <span class="m">det A</span> 的关系是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">变成 det A − l</button>
+    <button type="button" data-ok="1">相等，等于 det A</button>
+    <button type="button" data-ok="0">变成 l·det A</button>
+    <button type="button" data-ok="0">变成 −det A</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="lu"]'), { xmin: 0, xmax: 12, ymin: 0, ymax: 4.2 });
+    var p = v.plot;
+    var st = { l: 0 };
+    p.grid = function(){}; p.axes = function(){};
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: 'l', min: 0, max: 3, step: 0.05, value: st.l, onInput: function(x){ st.l = x; draw(); } });
+    function mat(ox, oy, M, label){
+      var sizes = { size: 15, color: __c('--ink', '#17251f'), baseline: 'middle' };
+      p.text(ox, oy + 1.25, label, { size: 11, color: __c('--ink-soft', '#4c5f56'), baseline: 'middle', italic: false });
+      p.path([[ox + 0.1, oy + 0.85], [ox - 0.15, oy + 0.85], [ox - 0.15, oy - 0.85], [ox + 0.1, oy - 0.85]], { color: __c('--ink', '#17251f'), width: 1.4 });
+      p.path([[ox + 1.25, oy + 0.85], [ox + 1.5, oy + 0.85], [ox + 1.5, oy - 0.85], [ox + 1.25, oy - 0.85]], { color: __c('--ink', '#17251f'), width: 1.4 });
+      for (var i = 0; i < 2; i++){
+        for (var j = 0; j < 2; j++){
+          p.text(ox + 0.3 + j * 0.55, oy + 0.42 - i * 0.8, fmt(M[i][j], 2), sizes);
+        }
+      }
+    }
+    function draw(){
+      p.setDraw(function(){
+        var l = st.l;
+        var A = [[2, 1], [4, 3]];
+        var E = [[1, 0], [-l, 1]];
+        var EA = [[2, 1], [4 - 2 * l, 3 - l]];
+        var detA = 2 * 3 - 1 * 4, detEA = EA[0][0] * EA[1][1] - EA[0][1] * EA[1][0];
+        mat(1.2, 2.2, A, 'A');
+        p.text(3.4, 2.2, '→', { size: 18, baseline: 'middle' });
+        mat(4.8, 2.2, E, 'E（左乘）');
+        p.text(7.1, 2.2, '→', { size: 18, baseline: 'middle' });
+        mat(8.4, 2.2, EA, l === 0 ? 'EA = A' : 'EA');
+        v.read.textContent = 'det A = ' + num(detA) + '   det(EA) = ' + num(detEA) + (Math.abs(EA[1][0]) < 0.06 ? '   ✓ 已消成上三角 U，l = 2' : '   目标：把左下角消成 0');
+      });
+    }
+    draw();
+  }
+});

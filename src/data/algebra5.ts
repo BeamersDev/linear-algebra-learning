@@ -560,3 +560,364 @@ algebra5Sections.push({
     draw();
   }
 });
+
+/* 5-8 特征多项式、重数与不可对角化 */
+algebra5Sections.push({
+  id: '5-8', part: PART, title: '特征多项式、重数与不可对角化',
+  html: `
+<p>把特征方程写成多项式，就得到一个只依赖 <span class="m">A</span> 的对象：<strong>特征多项式</strong> <span class="m">p(λ) = det(λI − A)</span>。它是 <span class="m">n</span> 次首一多项式，展开后首项系数、次项系数与常数项直接编码了迹与行列式：</p>
+<div class="eq"><span class="tex" data-tex="p(\\lambda) = \\lambda^n - (\\operatorname{tr}A)\\,\\lambda^{n-1} + \\cdots + (-1)^n \\det A"></span> <span class="tag">特征值 = p(λ) 的根（含重数）</span></div>
+<p>特征值作为根的<strong>重数</strong>叫<strong>代数重数</strong> <span class="m">m<sub>a</sub>(λ)</span>；而特征子空间 <span class="m">ker(A − λI)</span> 的维数叫<strong>几何重数</strong> <span class="m">m<sub>g</sub>(λ) = n − r(A − λI)</span>，也就是「这个方向上真正独立的特征向量有几个」。两者总有</p>
+<div class="eq"><span class="tex" data-tex="1 \\leq m_g(\\lambda) \\leq m_a(\\lambda),\\qquad A \\text{ 可对角化} \\iff \\forall \\lambda:\\ m_g(\\lambda) = m_a(\\lambda)"></span> <span class="tag">数特征向量，不要数根</span></div>
+<p>看最经典的反例 <span class="m">A = [[1, 1], [0, 1]]</span>：<span class="m">p(λ) = (λ − 1)²</span>，<span class="m">λ = 1</span> 的代数重数是 2；但 <span class="m">A − I = [[0, 1], [0, 0]]</span> 的秩为 1，故几何重数只有 1——只有一个独立特征向量 <span class="m">e<sub>1</sub></span>。特征向量不够，就无法对角化。它的幂次 <span class="m">A<sup>k</sup> = [[1, k], [0, 1]]</span> 只做<strong>线性</strong>增长，方阵不能像对角阵那样「指数式」地演化。</p>
+<p>不能对角化的矩阵能被化到多简单的形状？答案是<strong>Jordan 标准形</strong>：在某个基下 <span class="m">A = J</span>，<span class="m">J</span> 分块对角，每块对角元是某个 <span class="m">λ</span>、上对角线上是 1（<strong>Jordan 块</strong>），其余为 0。上面那个例子就是 <span class="m">J<sub>2</sub>(1)</span> 本身。任何复矩阵都相似于它的 Jordan 标准形（除块的排列顺序外唯一）；本书不展开其证明，但记住「代数重数 = 块的总尺寸，几何重数 = 块的个数」。</p>
+<div class="eq"><span class="tex" data-tex="(A \\text{ 可对角化}) \\iff (\\text{最小多项式无重根}) \\iff (\\text{所有 Jordan 块都是 } 1\\times 1)"></span> <span class="tag">三种等价说法</span></div>
+<p>下图对比 <span class="m">A<sup>k</sup>v</span> 的行为：切换两种矩阵、拖动 <span class="m">k</span>，看迭代点 <span class="m">v, Av, A²v, …</span> 的轨迹。</p>
+<div class="viz" data-viz="jordan"></div>
+<div class="viz-cap">不可对角化的 <span class="m">[[1, 1], [0, 1]]</span>：点沿水平方向等距滑走（线性增长 <span class="m">(0.5 + k, 1)</span>）；可对角化的 <span class="m">[[1.5, 0], [0, 1]]</span>：点只沿 y 轴老老实实不动。</div>
+<div class="example">
+  <span class="label">例 1</span>
+  判断 <span class="m">A = [[2, 1], [0, 2]]</span> 是否可对角化。
+  <br><button class="reveal" type="button" data-target="a58" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a58">
+    <p>上三角，特征值就是对角元：<span class="m">λ = 2</span>，<span class="m">p(λ) = (λ − 2)²</span>，代数重数 2。</p>
+    <p><span class="m">A − 2I = [[0, 1], [0, 0]]</span>，秩为 1，故 <span class="m">m<sub>g</sub> = 2 − 1 = 1 &lt; 2</span>。</p>
+    <p>特征向量只有 <span class="m">span{(1, 0)}</span> 一个方向，<strong>不可对角化</strong>；Jordan 形为 <span class="m">[[2, 1], [0, 2]]</span>。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="A − λI 的秩为 2，于是几何重数 = n − r = 3 − 2 = 1；而代数重数是特征方程的根重数，可以是 1 或 2，只须满足 m_g ≤ m_a。">
+  <p class="q"><span class="mark">小测</span>某 <span class="m">3 × 3</span> 矩阵满足 <span class="m">r(A − 2I) = 2</span>，则 <span class="m">λ = 2</span> 的几何重数是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">2</button>
+    <button type="button" data-ok="1">1</button>
+    <button type="button" data-ok="0">3</button>
+    <button type="button" data-ok="0">无法确定</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="jordan"]'), { xmin: -1, xmax: 10, ymin: -0.5, ymax: 3 });
+    var p = v.plot;
+    var st = { mode: 'jordan', k: 3 };
+    var row = sliderRow(v.ctrl);
+    addTabs(row, [
+      { label: '[[1,1],[0,1]]', value: 'jordan' },
+      { label: '[[1.5,0],[0,1]]', value: 'diag' }
+    ], 0, function(val){ st.mode = val; draw(); });
+    var row2 = sliderRow(v.ctrl);
+    addSlider(row2, { label: 'k', min: 0, max: 8, step: 1, value: st.k, fmt: function(x){ return String(Math.round(x)); }, onInput: function(x){ st.k = x; draw(); } });
+    function draw(){
+      p.setDraw(function(){
+        var q = [[0.5, 1]];
+        for (var i = 0; i < 8; i++){
+          var a = q[q.length - 1];
+          if (st.mode === 'jordan') q.push([a[0] + 1, a[1]]);
+          else q.push([1.5 * a[0], 1]);
+        }
+        var cur = q[Math.round(st.k)];
+        for (var j = 0; j < q.length; j++) p.dot(q[j][0], q[j][1], { color: 'rgba(23,37,31,.35)', r: 2.6 });
+        p.arrow(0, 0, cur[0], cur[1], { color: __c('--curve-2', '#a04b2c'), width: 2.2 });
+        p.dot(cur[0], cur[1], { color: __c('--curve-2', '#a04b2c'), r: 4.5 });
+        v.read.textContent = 'A^k v = (' + num(cur[0]) + ', ' + num(cur[1]) + ')   ' +
+          (st.mode === 'jordan' ? '|A^k| 线性增长（不可对角化）' : '沿 y 不变，沿 x 指数增长（可对角化）');
+      });
+    }
+    draw();
+  }
+});
+
+/* 5-9 复内积空间、Hermitian 与酉矩阵 */
+algebra5Sections.push({
+  id: '5-9', part: PART, title: '复内积空间、Hermitian 与酉矩阵',
+  html: `
+<p>把数域从 <span class="m">ℝ</span> 换成 <span class="m">ℂ</span>，向量本身不过是一对复数的列表，但内积必须调整，否则「长度」会变成复数。设 <span class="m">u, v ∈ ℂ<sup>n</sup></span>，定义<strong>复内积</strong>：</p>
+<div class="eq"><span class="tex" data-tex="\\langle u, v\\rangle = u^H v = \\sum_{i=1}^{n} \\overline{u_i}\\, v_i,\\qquad \\overline{\\langle u, v\\rangle} = \\langle v, u\\rangle,\\qquad \\|u\\|^2 = \\langle u, u\\rangle \\ge 0"></span> <span class="tag">共轭对称：另一边要把顺序翻过来</span></div>
+<p>其中 <span class="m">u<sup>H</sup> = \bar{u}<sup>T</sup></span> 是<strong>共轭转置</strong>（Hermitian 转置）。有了它，<span class="m">‖u‖</span> 永远是实的非负数，勾股定理、Cauchy–Schwarz 不等式原样成立。</p>
+<p>把实对称矩阵对应到复数域，就是<strong>Hermitian 矩阵</strong>：<span class="m">A<sup>H</sup> = A</span>（对角元是实数，右上与左下互为共轭）。它继承了对称矩阵的全部好性质：</p>
+<ul>
+  <li>特征值全为<strong>实数</strong>（即使矩阵元素是复的）；</li>
+  <li>属于不同特征值的特征向量（关于复内积）<strong>正交</strong>；</li>
+  <li>存在<strong>酉矩阵</strong> <span class="m">U</span> 使 <span class="m">A = UΛU<sup>H</sup></span>——酉对角化，是谱定理的复版本。</li>
+</ul>
+<p><strong>酉矩阵</strong> <span class="m">U<sup>H</sup>U = UU<sup>H</sup> = I</span> 是「复空间里的旋转/反射」：它的列是标准正交组，乘上去保持复内积与长度（<span class="m">‖Uv‖ = ‖v‖</span>），特征值都在单位圆上（<span class="m">|λ| = 1</span>）。最后记一个统一的概念：<strong>正规矩阵</strong>指 <span class="m">A<sup>H</sup>A = AA<sup>H</sup></span>。它是「能被酉矩阵对角化」的充要条件——Hermitian、反对称、酉矩阵、实对称、实正交，全都是正规矩阵的特例。</p>
+<p>下图把实矩阵的<strong>复特征值</strong>画在复平面上：一般实矩阵 <span class="m">[[a, −b], [b, a]]</span> 是「旋转 + 缩放」，特征值 <span class="m">a ± bi</span> 成共轭对落在复平面上；切到 Hermitian 页签，<span class="m">[[a, b+ci], [b−ci, a]]</span> 的特征值永远是实数，正好落在实轴上。</p>
+<div class="viz" data-viz="complexspec"></div>
+<div class="viz-cap">复平面：横轴 Re、纵轴 Im。拖 <span class="m">a, b</span> 让旋转部分变化；切到 Hermitian，无论 <span class="m">c</span> 取多少，两个特征值都贴在实轴上。</div>
+<div class="example">
+  <span class="label">例 1</span>
+  求 <span class="m">A = [[1, −1], [1, 1]]</span> 的特征值，并说明其几何意义。
+  <br><button class="reveal" type="button" data-target="a59" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a59">
+    <p><span class="m">p(λ) = (λ − 1)² + 1</span>，所以 <span class="m">λ = 1 ± i</span>——一对共轭复根。</p>
+    <p>几何上 <span class="m">A</span> 是「缩放 <span class="m">√2</span> 倍 + 旋转 45°」：模 <span class="m">|λ| = √2</span> 给出缩放，辐角 <span class="m">arg λ = ±45°</span> 给出旋转。这就是「实矩阵没有实特征向量，但复数域里有特征向量」的典型例子。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="Hermitian 矩阵的特征值必为实数，且不同特征值的特征向量关于复内积正交；酉矩阵的列才是标准正交组，两者不要混。">
+  <p class="q"><span class="mark">小测</span>关于 Hermitian 矩阵，下列说法正确的是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">特征值一定是纯虚数</button>
+    <button type="button" data-ok="1">特征值一定是实数，且可被酉矩阵对角化</button>
+    <button type="button" data-ok="0">特征向量一定两两正交（不管特征值是否相同）</button>
+    <button type="button" data-ok="0">只能被实正交矩阵对角化</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="complexspec"]'), { xmin: -3, xmax: 3, ymin: -3, ymax: 3, equal: true });
+    var p = v.plot;
+    var st = { mode: 'rot', a: 1, b: 1, c: 0.6 };
+    var row = sliderRow(v.ctrl);
+    addTabs(row, [
+      { label: '实矩阵（旋转）', value: 'rot' },
+      { label: 'Hermitian', value: 'herm' }
+    ], 0, function(val){ st.mode = val; draw(); });
+    addSlider(row, { label: 'a', min: -2, max: 2, step: 0.1, value: st.a, onInput: function(x){ st.a = x; draw(); } });
+    addSlider(row, { label: 'b', min: -2, max: 2, step: 0.1, value: st.b, onInput: function(x){ st.b = x; draw(); } });
+    addSlider(row, { label: 'c', min: -2, max: 2, step: 0.1, value: st.c, onInput: function(x){ st.c = x; draw(); } });
+    function draw(){
+      p.setDraw(function(){
+        var eigs;
+        if (st.mode === 'rot'){
+          eigs = [[st.a, st.b], [st.a, -st.b]];
+          v.read.textContent = 'A = [[' + num(st.a) + ', ' + num(-st.b) + '], [' + num(st.b) + ', ' + num(st.a) + ']]   λ = ' + num(st.a) + ' ± ' + num(Math.abs(st.b)) + 'i   实旋转 → 复共轭谱';
+        } else {
+          // Hermitian [[a, b+ci],[b-ci, a]]：谱 = a ± sqrt(b²+c²)（实）
+          var r = Math.sqrt(st.b * st.b + st.c * st.c);
+          eigs = [[st.a + r, 0], [st.a - r, 0]];
+          v.read.textContent = 'H = [[a, b+ci],[b−ci, a]]   λ = ' + num(eigs[0][0]) + ', ' + num(eigs[1][0]) + '（全在实轴上，c 不影响特征值）';
+        }
+        // 单位圆辅助
+        var circle = [];
+        for (var i = 0; i <= 90; i++){ var ang = i / 90 * Math.PI * 2; circle.push([Math.cos(ang), Math.sin(ang)]); }
+        p.path(circle, { color: 'rgba(23,37,31,.16)', width: 1, dash: [3, 4] });
+        eigs.forEach(function(e, i){
+          p.dot(e[0], e[1], { color: i === 0 ? __c('--curve', '#2f6b4f') : __c('--curve-2', '#a04b2c'), r: 5 });
+          p.text(e[0], e[1], (st.mode === 'rot' ? 'λ' + (i + 1) : 'λ' + (i + 1)), { size: 12, dx: 6, dy: -6 });
+        });
+      });
+    }
+    draw();
+  }
+});
+
+/* 5-10 最小二乘、QR 与 Schur 分解 */
+algebra5Sections.push({
+  id: '5-10', part: PART, title: '最小二乘、QR 与 Schur 分解',
+  html: `
+<p>方程个数多于未知数时（<span class="m">A</span> 是 <span class="m">m × n</span>，<span class="m">m &gt; n</span>），<span class="m">Ax = b</span> 一般无解。这时最好的做法是找<strong>误差平方和最小</strong>的近似解，也就是最小二乘：</p>
+<div class="eq"><span class="tex" data-tex="\\hat{x} = \\arg\\min_x \\|Ax - b\\|_2^2 \\quad\\Longleftrightarrow\\quad A^T A\\,\\hat{x} = A^T b,\\qquad A^T(b - A\\hat{x}) = 0"></span> <span class="tag">残差与 A 的列空间正交</span></div>
+<p>这就是<strong>正规方程</strong>。几何意义最清楚：<span class="m">A\\hat x</span> 是 <span class="m">b</span> 在 <span class="m">A</span> 列空间上的正交投影——垂直距离就是残差 <span class="m">b − A\\hat x</span>，它必须与 <span class="m">A</span> 的每一列正交，这正是 <span class="m">A<sup>T</sup>(b − A\\hat x) = 0</span>。下图拖动五个数据点，看这些「竖直残差段」在最小二乘意义下如何分布。</p>
+<div class="viz" data-viz="lsq"></div>
+<div class="viz-cap">拖动任意一个点，直线会自动重算；青色竖段是残差，读数给出斜率、截距与残差平方和 <span class="m">Σr²</span>。</div>
+<p>实践里解正规方程并不聪明：<span class="m">A<sup>T</sup>A</span> 的条件数是 <span class="m">A</span> 的平方（<span class="m">κ(A<sup>T</sup>A) = κ(A)²</span>），容易丢掉一半精度。更稳的办法是先做 <strong>QR 分解</strong>：用 Gram–Schmidt 把 <span class="m">A</span> 的列标准正交化，</p>
+<div class="eq"><span class="tex" data-tex="A = QR,\\qquad Q^T Q = I,\\quad R \\text{ 上三角};\\qquad \\|Ax - b\\| = \\|Rx - Q^T b\\| + \\text{const}"></span> <span class="tag">最小二乘化为一个上三角回代</span></div>
+<p>因为 <span class="m">Q</span> 保持长度（正交），残差的平方里 <span class="m">Q^T b</span> 以外的部分改不掉，于是最小二乘解只需解 <span class="m">R\\hat x = Q<sup>T</sup>b</span>，而且 <span class="m">R</span> 的条件数就是 <span class="m">A</span> 的条件数，没有平方损失。这就是为什么数值库都优先用 QR 而不是正规方程。</p>
+<p>最后一个统一视角是 <strong>Schur 分解</strong>：任何复方阵都能写成</p>
+<div class="eq"><span class="tex" data-tex="A = Q\\,T\\,Q^H,\\qquad Q \\text{ 酉},\\ T \\text{ 上三角}"></span> <span class="tag">上三角的对角线就是全部特征值</span></div>
+<p>实矩阵用实正交 <span class="m">Q</span> 时可得到准上三角（允许 <span class="m">2 × 2</span> 的旋转块，对应复共轭特征值）。Schur 分解不要求可对角化，也不要求矩阵对称，所以它是「把矩阵变三角」的最普适形式，也是数值求特征值的 QR 算法（不断 QR 迭代，对角化 <span class="m">T</span>）的理论基础。正规矩阵是恰好能取 <span class="m">T</span> 为对角阵的情形——于是一切都接上了。</p>
+<div class="quiz" data-explain="残差 r = b − Ax̂ 与 col(A) 中的任何向量正交，也就是与 A 的每一列内积为 0，写成矩阵就是 Aᵀr = 0，展开即正规方程。">
+  <p class="q"><span class="mark">小测</span>最小二乘解 <span class="m">x̂</span> 的残差 <span class="m">r = b − Ax̂</span> 满足什么条件？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">r = 0</span></button>
+    <button type="button" data-ok="0"><span class="m">r</span> 与 <span class="m">b</span> 正交</button>
+    <button type="button" data-ok="1"><span class="m">r</span> 与 <span class="m">A</span> 的每一列正交</button>
+    <button type="button" data-ok="0"><span class="m">r</span> 与 <span class="m">A</span> 的每一行正交</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="lsq"]'), { xmin: -0.5, xmax: 5.5, ymin: -0.5, ymax: 5.5 });
+    var p = v.plot;
+    var st = { pts: [[0.5, 1.0], [1.5, 2.1], [2.5, 2.4], [3.5, 3.6], [4.5, 4.2]], drag: -1 };
+    p.c.style.cursor = 'grab';
+    p.onDrag({
+      down: function(x, y){
+        var best = -1, bd = 1e9;
+        st.pts.forEach(function(q, i){
+          var d = Math.hypot(q[0] - x, q[1] - y);
+          if (d < bd){ bd = d; best = i; }
+        });
+        st.drag = bd < 0.8 ? best : -1;
+        return bd < 0.8;
+      },
+      move: function(x, y){
+        if (st.drag < 0) return;
+        st.pts[st.drag] = [clamp(x, -0.4, 5.4), clamp(y, -0.4, 5.4)];
+        draw();
+      },
+      up: function(){ st.drag = -1; }
+    });
+    function draw(){
+      p.setDraw(function(){
+        var n = st.pts.length, sx = 0, sy = 0, sxx = 0, sxy = 0;
+        st.pts.forEach(function(q){ sx += q[0]; sy += q[1]; sxx += q[0] * q[0]; sxy += q[0] * q[1]; });
+        var slope = (n * sxy - sx * sy) / Math.max(1e-9, n * sxx - sx * sx);
+        var icept = (sy - slope * sx) / n;
+        var sse = 0;
+        st.pts.forEach(function(q){
+          var yh = slope * q[0] + icept;
+          var r = q[1] - yh;
+          sse += r * r;
+          p.seg(q[0], q[1], q[0], yh, { color: __c('--curve-2', '#a04b2c'), width: 1.6, dash: [4, 3] });
+          p.dot(q[0], q[1], { color: __c('--ink', '#17251f'), r: 4 });
+        });
+        p.curve(function(x){ return slope * x + icept; }, { color: __c('--curve', '#2f6b4f'), width: 2.2, a: p.xmin, b: p.xmax });
+        v.read.textContent = 'ŷ = ' + num(slope) + ' x + ' + num(icept) + '   Σr² = ' + num(sse);
+      });
+    }
+    draw();
+  }
+});
+
+/* 5-11 矩阵范数、条件数与数值稳定性 */
+algebra5Sections.push({
+  id: '5-11', part: PART, title: '矩阵范数、条件数与数值稳定性',
+  html: `
+<p>向量有多长，用<strong>范数</strong>度量：常用三种 <span class="m">‖x‖<sub>1</sub> = Σ|x<sub>i</sub>|</span>、<span class="m">‖x‖<sub>2</sub> = √(Σx<sub>i</sub>²)</span>、<span class="m">‖x‖<sub>∞</sub> = max|x<sub>i</sub>|</span>。矩阵的「大小」则由它把单位向量放大多少倍来定义——<strong>算子范数</strong>：</p>
+<div class="eq"><span class="tex" data-tex="\\|A\\| = \\max_{\\|x\\|=1} \\|Ax\\|,\\qquad \\|A\\|_2 = \\sigma_{\\max}(A),\\qquad \\|A\\|_F = \\sqrt{\\textstyle\\sum_{i,j} a_{ij}^2}"></span> <span class="tag">2-范数 = 最大奇异值</span></div>
+<p>衡量「解方程组对误差有多敏感」，要用<strong>条件数</strong>：</p>
+<div class="eq"><span class="tex" data-tex="\\kappa(A) = \\|A\\|\\,\\|A^{-1}\\| = \\frac{\\sigma_{\\max}}{\\sigma_{\\min}},\\qquad \\frac{\\|\\Delta x\\|}{\\|x\\|} \\leq \\kappa(A)\\,\\frac{\\|\\Delta b\\|}{\\|b\\|}"></span> <span class="tag">输入误差被放大 κ(A) 倍</span></div>
+<p>这条不等式说的是：<span class="m">b</span> 里相对误差 <span class="m">ε</span>，解 <span class="m">x</span> 里的相对误差最坏可以到 <span class="m">κ(A)·ε</span>。正交矩阵的 <span class="m">κ = 1</span>（最完美）；对称正定矩阵的 <span class="m">κ = λ<sub>max</sub>/λ<sub>min</sub></span>；接近奇异的矩阵 <span class="m">σ<sub>min</sub> → 0</span>，<span class="m">κ → ∞</span>，这时浮点舍入的小扰动会被放大成完全错误的解。这也解释了为什么解正规方程要小心：<span class="m">κ(A<sup>T</sup>A) = κ(A)²</span>，<span class="m">κ = 10³</span> 的矩阵平方后 <span class="m">10⁶</span>，双精度（约 <span class="m">10<sup>−16</sup></span>）也只剩 10 位有效数字。</p>
+<p>下图是接近平行的两条直线：<span class="m">x + y = 1</span> 与 <span class="m">x + (1+ε)y = 2</span>。拖动 <span class="m">ε</span> 使两线几乎平行，再拖动 <span class="m">δ</span> 给第二个右端项加一点扰动（<span class="m">2 → 2 + δ</span>），看交点 <span class="m">x</span> 怎样剧烈地跑掉。</p>
+<div class="viz" data-viz="cond"></div>
+<div class="viz-cap">ε 越小，两条线越平行，条件数 <span class="m">κ</span> 越大；同样的 <span class="m">δ</span> 造成的 <span class="m">Δx</span> 就越大。这就是「病态」的几何图像。</div>
+<div class="example">
+  <span class="label">例 1</span>
+  求 <span class="m">A = [[1, 0], [0, 100]]</span> 的条件数（2-范数）。
+  <br><button class="reveal" type="button" data-target="a511" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a511">
+    <p><span class="m">A</span> 是对角阵，奇异值就是 <span class="m">|A|</span> 的对角元：<span class="m">σ<sub>max</sub> = 100</span>，<span class="m">σ<sub>min</sub> = 1</span>。</p>
+    <p><span class="m">κ(A) = 100/1 = 100</span>。若 <span class="m">κ(A<sup>T</sup>A) = κ(A)² = 10<sup>4</sup></span>——正规方程把精度风险放大了 100 倍。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="κ(A) = σ_max/σ_min。正交矩阵所有奇异值都是 1，所以 κ = 1，是条件数的最优值；κ 大表示接近奇异，误差会被放大。">
+  <p class="q"><span class="mark">小测</span>下列关于条件数 <span class="m">κ(A)</span> 的说法正确的是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">κ(A)</span> 总是小于 1</button>
+    <button type="button" data-ok="1">正交矩阵的 <span class="m">κ = 1</span>，是最小的可能值</button>
+    <button type="button" data-ok="0"><span class="m">κ(A)</span> 越大越稳定</button>
+    <button type="button" data-ok="0"><span class="m">κ(A<sup>T</sup>A) = κ(A)</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="cond"]'), { xmin: -4, xmax: 6, ymin: -4, ymax: 6 });
+    var p = v.plot;
+    var st = { eps: 0.15, delta: 0.0 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: 'ε', min: 0.02, max: 1, step: 0.02, value: st.eps, onInput: function(x){ st.eps = x; draw(); } });
+    addSlider(row, { label: 'δ', min: -0.5, max: 0.5, step: 0.05, value: st.delta, onInput: function(x){ st.delta = x; draw(); } });
+    function draw(){
+      p.setDraw(function(){
+        var a = 1, b = 1, c = 1, d = 1 + st.eps;
+        var det = a * d - b * c;
+        // L1: x + y = 1  → y = 1 - x ; L2: x + (1+eps)y = 2+delta → y = (2+delta-x)/(1+eps)
+        p.curve(function(x){ return 1 - x; }, { color: __c('--ink', '#17251f'), width: 2, a: -4, b: 6 });
+        p.curve(function(x){ return (2 + st.delta - x) / d; }, { color: __c('--curve', '#2f6b4f'), width: 2, a: -4, b: 6 });
+        p.curve(function(x){ return (2 - x) / d; }, { color: 'rgba(47,107,79,.35)', width: 1.4, dash: [4, 4], a: -4, b: 6 });
+        var x0 = (1 * d - b * (2 + st.delta)) / det;
+        var y0 = (a * (2 + st.delta) - c * 1) / det;
+        var xp = (1 * d - b * 2) / det;
+        var yp = (a * 2 - c * 1) / det;
+        p.dot(xp, yp, { color: __c('--ink-soft', '#4c5f56'), r: 3.5 });
+        p.arrow(xp, yp, x0, y0, { color: __c('--curve-2', '#a04b2c'), width: 1.2 });
+        p.dot(x0, y0, { color: __c('--curve-2', '#a04b2c'), r: 4.5 });
+        // 2-范数条件数：A 固定为 [[1,1],[1,1+eps]] 对称 → κ = λmax/λmin
+        var tr = a + d, dd = det;
+        var disc = Math.sqrt(Math.max(0, tr * tr / 4 - dd));
+        var l1 = tr / 2 + disc, l2 = Math.max(1e-6, tr / 2 - disc);
+        v.read.textContent = '交点 (' + num(x0) + ', ' + num(y0) + ')   Δx = ' + num(x0 - xp) +
+          '   κ(A) ≈ ' + num(l1 / l2, 1) + '   虚线 = δ=0 时的位置';
+      });
+    }
+    draw();
+  }
+});
+
+/* 5-12 应用：马尔可夫链、PageRank 与 SVD 压缩 */
+algebra5Sections.push({
+  id: '5-12', part: PART, title: '应用：马尔可夫链、PageRank 与 SVD',
+  html: `
+<p>前面所有工具在这里汇成三个真实应用，它们本质上是同一件事：<strong>用特征向量描述「反复作用之后的稳定状态」</strong>。</p>
+<p><strong>1. 马尔可夫链。</strong>一个<strong>马尔可夫（随机）矩阵</strong> <span class="m">P</span> 的每一列非负、且列和为 1（<span class="m">p<sub>ij</sub></span> 表示从状态 <span class="m">j</span> 转移到 <span class="m">i</span> 的概率）。于是 <span class="m">1<sup>T</sup>P = 1<sup>T</sup></span>，而列和为 1 保证 <span class="m">λ = 1</span> 一定是特征值：它对应一个非负的<strong>平稳分布</strong> <span class="m">π</span>，满足 <span class="m">Pπ = π</span>。反复乘 <span class="m">P</span>（幂迭代）几乎总会收敛到 <span class="m">π</span>——这就是「长时间之后系统处在各状态的比例」。</p>
+<div class="eq"><span class="tex" data-tex="P\\pi = \\pi,\\qquad \\pi_i \\ge 0,\\quad \\sum_i \\pi_i = 1,\\qquad \\lim_{k\\to\\infty} P^k x_0 = \\pi"></span> <span class="tag">平稳分布 = 特征值 1 的特征向量</span></div>
+<p><strong>2. PageRank。</strong>把网页看成有向图，<span class="m">S</span> 是「按链接均匀跳转」的随机矩阵。直接求 <span class="m">S</span> 的平稳分布会遇到死胡同与周期问题，于是加入随机跳转（阻尼系数 <span class="m">α</span>，通常 0.85）：</p>
+<div class="eq"><span class="tex" data-tex="G = \\alpha S + \\frac{1-\\alpha}{n}\\,\\mathbf{1}\\mathbf{1}^T,\\qquad \\pi = G\\pi"></span> <span class="tag">Google 矩阵：特征值 1 的右特征向量就是排名</span></div>
+<p>这个矩阵每一列都是正数，Perron–Frobenius 定理保证主特征值 1 唯一、相应的 <span class="m">π</span> 全正，幂迭代必定收敛。下图是四个页面的小图：拖 <span class="m">α</span> 看排名如何从「只信链接」变成「趋近均匀」。</p>
+<div class="viz" data-viz="pagerank"></div>
+<div class="viz-cap">四个节点：A → B, C；B → C；C → A；D → C。柱子高度是幂迭代收敛后的 PageRank 值（总和为 1）。<span class="m">α = 1</span> 时看链接结构，<span class="m">α → 0</span> 时趋于均匀分布 1/4。</div>
+<p><strong>3. SVD 图像压缩。</strong>一张灰度图就是一个矩阵 <span class="m">A</span>。SVD 把它拆成按重要性降序排列的「秩 1 图」之和：</p>
+<div class="eq"><span class="tex" data-tex="A = \\sum_{i=1}^{r} \\sigma_i\\, u_i v_i^T,\\qquad A_k = \\sum_{i=1}^{k} \\sigma_i\\, u_i v_i^T,\\qquad \\|A - A_k\\|_2 = \\sigma_{k+1}"></span> <span class="tag">只存前 k 项：秩 k 的最佳逼近</span></div>
+<p>奇异值衰减很快时，取前 <span class="m">k</span>（比如 <span class="m">k = 10</span>）项就能保住大部分视觉信息，存储量从 <span class="m">m × n</span> 降到 <span class="m">k(m + n)</span>。Eckart–Young 定理保证：在所有秩不超过 <span class="m">k</span> 的矩阵中，<span class="m">A<sub>k</sub></span> 的 2-范数误差最小，正好等于下一个奇异值 <span class="m">σ<sub>k+1</sub></span>——「丢弃一个小奇异值，只损失那么一点」。</p>
+<div class="example">
+  <span class="label">例 1</span>
+  一个随机矩阵 <span class="m">P = [[0.9, 0.5], [0.1, 0.5]]</span>，求平稳分布。
+  <br><button class="reveal" type="button" data-target="a512" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a512">
+    <p>解 <span class="m">Pπ = π</span>：<span class="m">0.9π₁ + 0.5π₂ = π₁</span>，即 <span class="m">0.1π₁ = 0.5π₂</span>，所以 <span class="m">π₁ = 5π₂</span>。</p>
+    <p>归一化 <span class="m">π₁ + π₂ = 1</span> 得 <span class="m">π = (5/6, 1/6)</span>。</p>
+    <p>验证：<span class="m">Pπ = (0.9·5/6 + 0.5·1/6, 0.1·5/6 + 0.5·1/6) = (5/6, 1/6)</span>。列和都是 1，所以特征值 1 存在。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="随机矩阵（列和为 1）的主特征值是 1，对应的非负归一化特征向量就是平稳分布 π；反复乘 P 即幂迭代，收敛到 π。">
+  <p class="q"><span class="mark">小测</span>随机矩阵 <span class="m">P</span> 的平稳分布 <span class="m">π</span> 对应哪个特征值的特征向量？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">最小特征值</button>
+    <button type="button" data-ok="1"><span class="m">λ = 1</span></button>
+    <button type="button" data-ok="0"><span class="m">λ = 0</span></button>
+    <button type="button" data-ok="0">最大奇异值对应的左奇异向量</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="pagerank"]'), { xmin: -0.4, xmax: 4.2, ymin: -0.16, ymax: 0.62 });
+    var p = v.plot;
+    var st = { alpha: 0.85 };
+    // S：列随机的链接矩阵（A→B,C; B→C; C→A; D→C）
+    var S = [
+      [0, 0, 1, 0],
+      [1 / 2, 0, 0, 0],
+      [1 / 2, 1, 0, 1],
+      [0, 0, 0, 0]
+    ];
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: 'α', min: 0, max: 1, step: 0.05, value: st.alpha, onInput: function(x){ st.alpha = x; draw(); } });
+    function pr(alpha){
+      var n = 4;
+      var G = [];
+      for (var i = 0; i < n; i++){
+        G.push([]);
+        for (var j = 0; j < n; j++) G[i].push(alpha * S[i][j] + (1 - alpha) / n);
+      }
+      var x = [0.25, 0.25, 0.25, 0.25];
+      for (var it = 0; it < 120; it++){
+        var y = [0, 0, 0, 0];
+        for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) y[r] += G[r][c] * x[c];
+        x = y;
+      }
+      return x;
+    }
+    function draw(){
+      p.setDraw(function(){
+        var x = pr(st.alpha);
+        var names = ['A', 'B', 'C', 'D'];
+        var cols = [__c('--ink', '#17251f'), __c('--curve', '#2f6b4f'), __c('--curve-2', '#a04b2c'), '#5b6f9e'];
+        for (var i = 0; i < 4; i++){
+          // 柱子从 x=i 到 i+0.6
+          p.rect(i + 0.05, 0, i + 0.62, x[i], { fill: __rgba('--curve', 0.25), stroke: cols[i], width: 1.6 });
+          p.text(i + 0.33, x[i] + 0.03, num(x[i]) + '', { size: 11, align: 'center', baseline: 'bottom' });
+          p.text(i + 0.33, -0.04, names[i], { size: 12, align: 'center', baseline: 'top' });
+        }
+        p.text(4.0, 0.56, 'Σ = 1', { size: 11, align: 'right', baseline: 'middle' });
+        v.read.textContent = 'α = ' + num(st.alpha) +
+          '   π = (' + x.map(function(t){ return num(t); }).join(', ') + ')';
+      });
+    }
+    draw();
+  }
+});

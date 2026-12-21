@@ -378,3 +378,75 @@ algebra4Sections.push({
     draw();
   }
 });
+
+/* 4-6 基变换、过渡矩阵与相似矩阵 */
+algebra4Sections.push({
+  id: '4-6', part: PART, title: '基变换、过渡矩阵与相似矩阵',
+  html: `
+<p>向量本身是几何对象，<strong>坐标</strong>只是它在一组特定基下的读法。换一组基，同一个向量的数字会变，但它本身没动。设旧基是 <span class="m">e<sub>1</sub>, …, e<sub>n</sub></span>，新基是 <span class="m">b<sub>1</sub>, …, b<sub>n</sub></span>，把新基按列排成矩阵 <span class="m">P = [b<sub>1</sub> ⋯ b<sub>n</sub>]</span>（<strong>过渡矩阵</strong>，从新基坐标到旧基坐标的转换）：</p>
+<div class="eq"><span class="tex" data-tex="v = P\\,[v]_B,\\qquad [v]_B = P^{-1} v,\\qquad [T]_B = P^{-1} A P"></span> <span class="tag">同一个映射，换一套坐标来看</span></div>
+<p>第三式是重点：线性映射 <span class="m">T</span> 在旧基下是 <span class="m">A</span>，在新基下变成 <span class="m">P<sup>−1</sup>AP</span>。推导只要一行——先 <span class="m">P<sup>−1</sup></span> 把新坐标变回旧坐标，做 <span class="m">A</span>，再乘 <span class="m">P</span> 变回新坐标：<span class="m">[T]_B = P<sup>−1</sup> A P</span>。</p>
+<p>如果两个 <span class="m">n × n</span> 矩阵 <span class="m">A</span> 与 <span class="m">B</span> 之间存在可逆 <span class="m">P</span> 使 <span class="m">B = P<sup>−1</sup>AP</span>，就称它们<strong>相似</strong>，记作 <span class="m">A ∼ B</span>。相似就是「同一个线性映射在不同基下的矩阵」。因此所有只依赖映射本身的东西在相似下都不变：</p>
+<div class="eq"><span class="tex" data-tex="\\operatorname{tr}(P^{-1}AP) = \\operatorname{tr}A,\\quad \\det(P^{-1}AP) = \\det A,\\quad \\text{秩、特征多项式、特征值都一样}"></span> <span class="tag">相似不变量</span></div>
+<p>于是「能不能选一组基，让 <span class="m">[T]_B</span> 变成对角矩阵」就等价于「找 <span class="m">T</span> 的一组特征向量基」——这就是下一章的对角化问题。下图里固定 <span class="m">A = [[2, 1], [1, 2]]</span>，拖动角度 <span class="m">θ</span> 旋转新基 <span class="m">b<sub>1</sub>, b<sub>2</sub></span>，观察 <span class="m">P<sup>−1</sup>AP</span> 的元素怎样随基变化——转到 <span class="m">θ = 45°</span> 时它变成对角阵 <span class="m">[[3, 0], [0, 1]]</span>，此时新基恰好是特征向量方向。</p>
+<div class="viz" data-viz="changebasis"></div>
+<div class="viz-cap">绿箭头是新基 <span class="m">b<sub>1</sub>, b<sub>2</sub></span>；黑箭头是 <span class="m">v</span>（可拖动），红箭头是 <span class="m">Av</span>。读数同时给出新坐标 <span class="m">[v]_B</span>、<span class="m">[Av]_B</span> 与 <span class="m">P<sup>−1</sup>AP</span>。</div>
+<div class="example">
+  <span class="label">例 1</span>
+  取 <span class="m">A = [[2, 1], [1, 2]]</span>，<span class="m">b<sub>1</sub> = (1, 1)</span>，<span class="m">b<sub>2</sub> = (1, −1)</span>，求 <span class="m">P<sup>−1</sup>AP</span>。
+  <br><button class="reveal" type="button" data-target="a46" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a46">
+    <p><span class="m">P = [[1, 1], [1, −1]]</span>，<span class="m">P<sup>−1</sup> = ½[[1, 1], [1, −1]]</span>。</p>
+    <p><span class="m">AP = [[3, 1], [3, −1]]</span>，于是 <span class="m">P<sup>−1</sup>AP = [[3, 0], [0, 1]]</span>。</p>
+    <p>对角元 3 与 1 就是 <span class="m">A</span> 的特征值，两列 <span class="m">b<sub>1</sub>, b<sub>2</sub></span> 正是对应的特征向量。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="相似矩阵是同一个线性映射在不同基下的矩阵，迹、行列式、秩、特征值全部相同；但它们不一定相等（一般只是相似）。">
+  <p class="q"><span class="mark">小测</span>若 <span class="m">B = P<sup>−1</sup>AP</span>，下列哪个<strong>不一定</strong>成立？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">tr B = tr A</button>
+    <button type="button" data-ok="0">det B = det A</button>
+    <button type="button" data-ok="0">A 与 B 有相同的特征值</button>
+    <button type="button" data-ok="1">A 与 B 相等</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="changebasis"]'), { xmin: -3.4, xmax: 3.4, ymin: -2.6, ymax: 2.6, equal: true });
+    var p = v.plot;
+    var A = [[2, 1], [1, 2]];
+    var st = { deg: 0, vx: 1.6, vy: 0.8 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: 'θ (°)', min: 0, max: 180, step: 5, value: st.deg, fmt: function(x){ return x + '°'; }, onInput: function(x){ st.deg = x; draw(); } });
+    p.c.style.cursor = 'grab';
+    p.onDrag({ move: function(x, y){ st.vx = clamp(x, -3.2, 3.2); st.vy = clamp(y, -2.4, 2.4); draw(); } });
+    function draw(){
+      p.setDraw(function(){
+        var t = st.deg * Math.PI / 180;
+        var c = Math.cos(t), s = Math.sin(t);
+        var b1 = [c, s], b2 = [-s, c];
+        p.arrow(0, 0, b1[0], b1[1], { color: __c('--curve', '#2f6b4f'), width: 2.2 });
+        p.arrow(0, 0, b2[0], b2[1], { color: __c('--curve', '#2f6b4f'), width: 2.2 });
+        p.text(b1[0], b1[1], 'b₁', { color: __c('--curve', '#2f6b4f'), dx: 5, dy: 4, size: 12 });
+        p.text(b2[0], b2[1], 'b₂', { color: __c('--curve', '#2f6b4f'), dx: 5, dy: 4, size: 12 });
+        var vx = st.vx, vy = st.vy;
+        var c1 = c * vx + s * vy, c2 = -s * vx + c * vy;
+        // v 在新基下的分解（虚线）
+        p.seg(0, 0, c1 * b1[0], c1 * b1[1], { color: 'rgba(23,37,31,.35)', width: 1.2, dash: [4, 4] });
+        p.seg(0, 0, c2 * b2[0], c2 * b2[1], { color: 'rgba(23,37,31,.35)', width: 1.2, dash: [4, 4] });
+        p.arrow(0, 0, vx, vy, { color: __c('--ink', '#17251f'), width: 2.4 });
+        p.dot(vx, vy, { color: __c('--ink', '#17251f'), r: 4 });
+        var ax = A[0][0] * vx + A[0][1] * vy, ay = A[1][0] * vx + A[1][1] * vy;
+        p.arrow(0, 0, ax, ay, { color: __c('--curve-2', '#a04b2c'), width: 2.4 });
+        p.dot(ax, ay, { color: __c('--curve-2', '#a04b2c'), r: 4 });
+        // P^{-1} A P（P 正交，P⁻¹ = Pᵀ）
+        var M = [[2 + 2 * c * s, c * c - s * s], [c * c - s * s, 2 - 2 * c * s]];
+        var d1 = c1 * M[0][0] + c2 * M[0][1], d2 = c1 * M[1][0] + c2 * M[1][1];
+        v.read.textContent = '[v]_B = ' + vecStr(c1, c2) + '   [Av]_B = ' + vecStr(d1, d2) +
+          '   P⁻¹AP = [[' + num(M[0][0]) + ', ' + num(M[0][1]) + '], [' + num(M[1][0]) + ', ' + num(M[1][1]) + ']]';
+      });
+    }
+    draw();
+  }
+});
